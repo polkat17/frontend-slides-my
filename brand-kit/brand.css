@@ -1,0 +1,31 @@
+/* ===========================================================================
+   brand.css — OPTIONAL raw brand CSS, included verbatim in every deck.
+   ---------------------------------------------------------------------------
+   Use this when you already have brand CSS and would rather not re-describe it
+   as specs in brand.md. Anything here overrides the matching tokens from
+   brand.md. Delete this file if you don't need it.
+
+   Reference local font files with paths relative to this folder, e.g.
+   url("assets/fonts/MyFont.woff2"); the skill rewrites/embeds them when it
+   builds the deck. Only :root variables and @font-face rules are expected here —
+   keep slide-layout CSS out of this file so the fixed-stage system stays intact.
+   =========================================================================== */
+
+:root {
+  /* --- color tokens (uncomment + fill what you use) ----------------------- */
+  /* --brand-bg:        #ffffff; */
+  /* --brand-text:      #111111; */
+  /* --brand-text-muted:#6b6b6b; */
+  /* --brand-primary:   #1e2bfa; */
+  /* --brand-accent-2:  #059669; */
+}
+
+/* --- local fonts (uncomment + point at files in assets/fonts/) ------------ */
+/*
+@font-face {
+  font-family: "My Display";
+  src: url("assets/fonts/MyDisplay.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+*/

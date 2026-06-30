@@ -14,6 +14,7 @@ Create zero-dependency, animation-rich HTML presentations that run entirely in t
 3. **Distinctive Design** — No generic "AI slop." Every presentation must feel custom-crafted.
 4. **Progressive Disclosure** — Read lightweight style indexes first. For bold templates, use small preview cards for style previews and load the full `design.md` only after the user picks that template.
 5. **Fixed 16:9 Stage (NON-NEGOTIABLE)** — Every deck uses a 1920×1080 slide canvas scaled as a whole to the viewport. Slides must stay 16:9 on every screen, including phones. Do not reflow slide content to fit the device.
+6. **Brand Kit First** — If an active brand kit is present (`brand-kit/brand.md` with `active: true`, and/or files in `brand-kit/assets/`), build the deck from the user's own fonts, colors, backgrounds, and layouts. The principles in this skill describe *how* to make a deck excellent; the brand kit supplies *what* it looks like. Apply your taste only to fill gaps the user left blank — never override or compete with assets the user provided. See [Brand Kit](#brand-kit) below.
 
 ## Design Aesthetics
 
@@ -66,7 +67,9 @@ Baseline limits still apply: no scrolling, no overflow, no overlapping panels, a
 
 ## Phase 0: Detect Mode
 
-Determine what the user wants:
+**First, check for a brand kit.** Look for `brand-kit/brand.md` and any files under `brand-kit/assets/` (and `brand-kit/brand.css`). If `brand.md` has `active: true`, or `assets/`/`brand.css` contain real assets, load it now per the [Brand Kit](#brand-kit) section — it changes how Phase 2 (style discovery) and Phase 3 (generation) behave. If no active brand kit exists, proceed exactly as upstream.
+
+Then determine what the user wants:
 
 - **Mode A: New Presentation** — Create from scratch. Go to Phase 1.
 - **Mode B: PPT Conversion** — Convert a .pptx file. Go to Phase 4.
@@ -83,6 +86,48 @@ When enhancing existing presentations, fixed-stage fitting is the biggest risk:
 5. **Proactively reorganize:** If modifications will cause overflow, automatically split content and inform the user. Don't wait to be asked
 
 **When adding images to existing slides:** Move image to a new slide or reduce other content first. Never add images without checking if existing content already fills the 1920×1080 slide stage.
+
+---
+
+## Brand Kit
+
+The brand kit lets the user keep every principle in this skill while supplying their own fonts, colors, backgrounds, and layouts. **It is the source of truth for what the deck looks like; the skill remains the source of truth for how the deck is built.**
+
+### Detecting an active brand kit
+
+A brand kit is **active** when any of these are true:
+
+- `brand-kit/brand.md` exists and its front-matter has `active: true`
+- `brand-kit/brand.css` exists with real (uncommented) rules
+- `brand-kit/assets/` contains real font, background, or logo files (ignore the placeholder `README.txt` files)
+
+If none apply, ignore the brand kit entirely and run the normal upstream flow.
+
+### Loading order and precedence
+
+When active, read the brand kit fully and resolve each design decision in this order (first match wins):
+
+1. **Files in `brand-kit/assets/`** — a real font/background/logo file beats any spec describing it.
+2. **`brand-kit/brand.css`** — included verbatim in the deck `<style>`; overrides matching tokens.
+3. **`brand-kit/brand.md`** specs — every field the user filled in.
+4. **Skill principles** — fill *only* the gaps the user left blank, using the Design Aesthetics guidance. Never override a value the user supplied, and never add a second competing aesthetic.
+
+Map `brand.md` onto the deck like a `design.md`: `fonts.*` → `@font-face`/font links and the type ramp; `colors.*` → `:root` CSS variables used throughout; `backgrounds.*` → per-slide-type canvas treatment; `layout.*` → where titles, nav, page numbers, headers, and cards sit; `logo` → placement on title/closing slides; `voice`/`do`/`dont` → copy and guardrails.
+
+### Using local assets (keep decks self-contained)
+
+- **Fonts** (`assets/fonts/`): emit `@font-face` rules and **base64-embed** the font files into the deck so it stays a single zero-dependency HTML file. Honor each font's declared `weights`.
+- **Backgrounds / logos** (`assets/backgrounds/`, `assets/logos/`): base64-embed by default. Apply any `backgrounds.overlay` for legibility over photos. If the combined embedded assets would make the file very large (roughly >8 MB), offer to ship the assets in a folder beside the HTML instead and reference them with relative paths.
+- Still include the full `viewport-base.css` and obey every Fixed Stage Rule. Brand backgrounds live **inside** the 1920×1080 stage; do not let a background image break or reflow the stage.
+
+### How the brand kit changes each mode
+
+`brand.md > mode` controls reach:
+
+- **`mode: "default"`** — the brand is the preferred direction. In **Phase 2**, do **not** generate three unrelated styles. Instead generate up to three previews that are all *the user's brand* (e.g. a title slide, a content slide, and an alternate layout) so the user reacts to their own brand applied well, then confirm. Built-in presets/templates stay available only if the user explicitly asks to explore something different.
+- **`mode: "only"`** — every deck is built in the brand. Skip competing style discovery entirely; in **Phase 2** show one or two brand previews purely to confirm direction. Built-in presets/templates are used only as *principle references*, never as the visible look.
+
+Respect `density_default` from `brand.md` as the Phase 1 density answer unless the user overrides it. If the brand kit is missing something essential (e.g. `active: true` but no fonts and no colors anywhere), ask the user once for that specific gap rather than silently inventing a brand.
 
 ---
 
@@ -130,6 +175,8 @@ If user provides an image folder:
 ## Phase 2: Style Discovery
 
 **This is the "show, don't tell" phase.** Most people can't articulate design preferences in words.
+
+> **Brand kit active?** Skip the three-unrelated-styles flow. Per the [Brand Kit](#brand-kit) section, generate previews that are all the *user's* brand (`mode: "default"` → up to three brand layouts to react to; `mode: "only"` → one or two previews just to confirm direction), then go to Step 2.1. Only fall back to the discovery below if the user explicitly asks to explore styles beyond their brand.
 
 ### Step 2.0: Generate 3 Style Previews Directly
 
@@ -231,11 +278,14 @@ If the user selected a self-generated custom wildcard, treat that preview's CSS 
 - Design any missing slide layouts from that system rather than importing patterns from another style.
 - Keep the output fixed-stage, single-file, and visually verified like every other deck.
 
+If an active brand kit is driving the deck, **treat the resolved brand (assets + `brand.css` + `brand.md`, gap-filled by principles) as the design recipe** — exactly as you would a selected `design.md`. Preserve its fonts, palette, backgrounds, layout positions, and signature elements across every slide; embed local assets per the [Brand Kit](#brand-kit) section; do not switch to a preset or bold template once the brand kit is active.
+
 **Before generating, read these supporting files:**
 
 - [html-template.md](html-template.md) — HTML architecture and JS features
 - [viewport-base.css](viewport-base.css) — Mandatory CSS (include in full)
 - [animation-patterns.md](animation-patterns.md) — Animation reference for the chosen feeling
+- [brand-kit/brand.md](brand-kit/brand.md) — **If the brand kit is active**, the user's brand spec (plus `brand-kit/brand.css` and `brand-kit/assets/`)
 
 **Key requirements:**
 
@@ -368,6 +418,8 @@ This captures each slide as a screenshot and combines them into a PDF. Perfect f
 
 | File                                               | Purpose                                                              | When to Read              |
 | -------------------------------------------------- | -------------------------------------------------------------------- | ------------------------- |
+| [brand-kit/brand.md](brand-kit/brand.md)           | The user's own fonts, colors, backgrounds, layouts (specs); plus `brand.css` and `assets/` | Phase 0 detect, Phase 2 + 3 when active |
+| [brand-kit/README.md](brand-kit/README.md)         | How the brand kit works and how the user supplies specs/files         | When setting up or explaining the kit |
 | [STYLE_PRESETS.md](STYLE_PRESETS.md)               | 12 curated visual presets with colors, fonts, and signature elements | Phase 2 (style selection) |
 | [bold-template-pack/selection-index.json](bold-template-pack/selection-index.json) | Compact bold template metadata for candidate selection | Phase 2 (style selection) |
 | [bold-template-pack/templates/*/preview.md](bold-template-pack/templates/) | Lightweight style cards for shortlisted bold title previews | Phase 2 after shortlisting |

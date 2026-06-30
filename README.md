@@ -129,6 +129,26 @@ The skill will:
 3. Let you pick a visual style
 4. Generate an HTML presentation with all your original assets
 
+### Use Your Own Brand (Brand Kit)
+
+This fork adds a **brand kit** so the skill keeps all of its design *principles*
+(anti-AI-slop taste, the fixed 1920×1080 stage, density modes, animation craft)
+while building every deck from **your** fonts, colors, backgrounds, and layouts.
+
+Supply your brand as **specs**, **files**, or both, in [`brand-kit/`](brand-kit/):
+
+- Edit [`brand-kit/brand.md`](brand-kit/brand.md) — fill in fonts, hex colors,
+  background treatment, layout positions, logo, voice. Set `active: true`.
+- Drop real assets into [`brand-kit/assets/`](brand-kit/assets/) —
+  `fonts/`, `backgrounds/`, `logos/`. They're embedded so decks stay single-file.
+- Optionally drop raw `:root` + `@font-face` CSS into
+  [`brand-kit/brand.css`](brand-kit/brand.css) to be included verbatim.
+
+`mode: "default"` makes your brand the preferred direction (built-in styles stay
+available); `mode: "only"` builds every deck in your brand. Anything you leave
+blank, the skill fills with its own taste. See
+[`brand-kit/README.md`](brand-kit/README.md) for the full guide.
+
 ## Included Styles
 
 ### Dark Themes
